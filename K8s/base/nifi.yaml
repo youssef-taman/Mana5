@@ -3,11 +3,14 @@ kind: Service
 metadata:
   name: nifi
 spec:
-  ports:
-    - port: 8443
-      targetPort: 8443
+  type: ClusterIP
   selector:
     app: nifi
+  ports:
+  - port: 8443
+    targetPort: 8443
+    name: https
+
 ---
 apiVersion: apps/v1
 kind: StatefulSet
@@ -24,34 +27,45 @@ spec:
       labels:
         app: nifi
     spec:
+     # initContainer to seed the volume
+      initContainers:
+      - name: volume-permissions
+        image: yousseftaman/nifi:latest
+        command: ['sh', '-c', 'if [ -z "$(ls -A /mnt/config-data)" ]; then cp -a /opt/nifi/nifi-current/conf/* /mnt/config-data/; fi']
+        volumeMounts:
+        - name: nifi-data
+          mountPath: /mnt/config-data
+        resources:
+          requests:
+            memory: "64Mi"
+            cpu: "50m"
+          limits:
+            memory: "128Mi"
+            cpu: "100m"
       containers:
       - name: nifi
         image: yousseftaman/nifi:latest
-        env:
-        - name: NIFI_WEB_HTTPS_HOST
-          value: "0.0.0.0"
-        - name: NIFI_WEB_HTTPS_PORT
-          value: "8443"
-        - name: NIFI_VARIABLE_REGISTRY_PROPERTIES
-          value: "/opt/nifi/nifi-current/conf/nifi.properties"
+        ports:
+        - containerPort: 8443
+        envFrom:
+        - configMapRef:
+            name: nifi-env
         resources:
           requests:
-            memory: "2Gi"
-            cpu: "1"
+            memory: "512Mi"
+            cpu: "250m"
           limits:
-            memory: "4Gi"
-            cpu: "2"
+            memory: "1Gi"
+            cpu: "500m"
         volumeMounts:
         - name: nifi-data
           mountPath: /opt/nifi/nifi-current/conf
-        - name: nifi-repos
-          mountPath: /opt/nifi/nifi-current/provenance_repository
-          subPath: provenance
-    
+          
   volumeClaimTemplates:
   - metadata:
       name: nifi-data
     spec:
       accessModes: [ "ReadWriteOnce" ]
-      resourceRequests:
-        storage: 10Gi
+      resources:
+        requests:
+          storage: 1Gi

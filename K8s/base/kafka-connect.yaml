@@ -45,8 +45,8 @@ spec:
               key: AWS_SECRET_ACCESS_KEY
         resources:
           requests:
-            memory: "1Gi" 
-            cpu: "500m"
+            memory: "512Mi" 
+            cpu: "250m"
           limits:
-            memory: "2Gi"
-            cpu: "1000m"
+            memory: "1Gi"
+            cpu: "500m"

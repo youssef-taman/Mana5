@@ -31,25 +31,13 @@ spec:
             exec /etc/confluent/docker/run
         ports:
         - containerPort: 8081
-        env:
-        - name: SCHEMA_REGISTRY_HOST_NAME
-          value: "schema-registry"
-        - name: SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS
-          value: "kafka:9092"
-        - name: SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR
-          value: "1"
-        - name: SCHEMA_REGISTRY_LISTENERS
-          value: "http://0.0.0.0:8081"
-        - name: SCHEMA_REGISTRY_HEAP_OPTS
-          value: "-Xms512m -Xmx1g"
-        - name: SCHEMA_REGISTRY_JVM_PERFORMANCE_OPTS
-          value: "-XX:+UseG1GC"
-        - name: KAFKA_HEAP_OPTS
-          value: "-Xms512m -Xmx1g"
+        envFrom:
+        - configMapRef:
+            name: schemaregistry-env
         resources:
           requests:
-            memory: "1Gi"
-            cpu: "500m"
+            memory: "128Mi"
+            cpu: "100m"
           limits:
-            memory: "2Gi"
-            cpu: "2000m"
+            memory: "256Mi"
+            cpu: "250m"

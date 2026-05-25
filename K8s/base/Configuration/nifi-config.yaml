@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nifi-env
+data:
+  NIFI_WEB_HTTPS_HOST: "0.0.0.0"
+  NIFI_WEB_HTTPS_PORT: "8443"

@@ -31,33 +31,23 @@ spec:
       containers:
       - name: kafka
         image: bitnamilegacy/kafka:latest
+        ports:
+        - containerPort: 9092
+        - containerPort: 9093
+        - containerPort: 9094
         volumeMounts:
         - name: kafka-data
           mountPath: /bitnami/kafka
         envFrom:
         - configMapRef:
             name: kafka-config
-      - name: metricbeat
-        image: docker.elastic.co/beats/metricbeat:8.13.4
-        args:
-        - -e
-        - -strict.perms=false
-        volumeMounts:
-        - name: metricbeat-config
-          mountPath: /usr/share/metricbeat/metricbeat.yml
-          subPath: metricbeat.yml
-          readOnly: true
         resources:
           requests:
-            memory: "128Mi"
-            cpu: "50m"
+            memory: "512Mi"
+            cpu: "250m"
           limits:
-            memory: "256Mi"
-            cpu: "200m"
-      volumes:
-      - name: metricbeat-config
-        configMap:
-          name: metricbeat-kafka-config
+            memory: "1Gi"
+            cpu: "500m"
   volumeClaimTemplates:
   - metadata:
       name: kafka-data

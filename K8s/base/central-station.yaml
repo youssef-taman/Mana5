@@ -14,15 +14,15 @@ spec:
       containers:
       - name: central-station
         image: yousseftaman/central-station:latest
+        ports:
+        - containerPort: 8085
         envFrom:
         - configMapRef:
             name: central-station-config
-        ports:
-        - containerPort: 8085
         resources:
           requests:
             memory: "128Mi"
-            cpu: "50m"
+            cpu: "100m"
           limits:
             memory: "256Mi"
-            cpu: "200m"
+            cpu: "250m"
